@@ -1,4 +1,4 @@
-import { seedData, TICKET_STATUSES, OPEN_STATUSES, PRIORITIES, CATEGORIES, DEFAULT_SLA } from "./data.js";
+import { seedData, generateHistory, TICKET_STATUSES, OPEN_STATUSES, PRIORITIES, CATEGORIES, DEFAULT_SLA } from "./data.js";
 
 const STORAGE_KEY = "deskflow.state.v1";
 
@@ -13,13 +13,23 @@ function migrate(state) {
   state.attachments ||= [];
   state.settings.sla ||= JSON.parse(JSON.stringify(DEFAULT_SLA));
   state.settings.nextNumber ??= Math.max(1000, ...state.tickets.map((t) => t.number)) + 1;
+  // v0.2 added eight weeks of resolved-ticket history for the Reports charts.
+  if (!state.settings.historySeeded) {
+    const lowest = Math.min(1001, ...state.tickets.map((t) => t.number));
+    state.tickets.unshift(...generateHistory(state.users, state.agents, lowest));
+    state.settings.historySeeded = true;
+  }
   return state;
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return migrate(JSON.parse(raw));
+    if (raw) {
+      const migrated = migrate(JSON.parse(raw));
+      save(migrated);
+      return migrated;
+    }
   } catch (e) {
     console.warn("Failed to load state, reseeding.", e);
   }

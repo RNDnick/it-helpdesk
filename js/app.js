@@ -8,6 +8,7 @@ import * as TicketsView from "./tickets-view.js";
 import * as TicketDetailView from "./ticket-detail-view.js";
 import * as UsersView from "./users-view.js";
 import * as UserDetailView from "./user-detail-view.js";
+import * as ReportsView from "./reports-view.js";
 import * as SettingsView from "./settings-view.js";
 
 const NAV_ITEMS = [
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
   { path: "#/board", icon: "view_kanban", label: "Board" },
   { path: "#/tickets", icon: "confirmation_number", label: "Tickets" },
   { path: "#/users", icon: "group", label: "Users" },
+  { path: "#/reports", icon: "insights", label: "Reports" },
 ];
 
 const ROUTES = [
@@ -24,6 +26,7 @@ const ROUTES = [
   { pattern: /^#\/tickets\/([\w]+)$/, view: TicketDetailView, section: "#/tickets" },
   { pattern: /^#\/users$/, view: UsersView, section: "#/users" },
   { pattern: /^#\/users\/([\w]+)$/, view: UserDetailView, section: "#/users" },
+  { pattern: /^#\/reports$/, view: ReportsView, section: "#/reports" },
   { pattern: /^#\/settings$/, view: SettingsView, section: "#/settings" },
 ];
 

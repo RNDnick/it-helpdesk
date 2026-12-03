@@ -13,9 +13,26 @@ yet. See "What's mocked" below.
 ## Features
 
 - **Dashboard**: open tickets, unassigned, SLA breaches and resolved this
-  week, plus average resolution time and the percentage resolved within SLA.
-  A **Needs attention** list shows anything breached, at risk or unassigned,
-  and **Your queue** shows what's assigned to you.
+  week, plus the 30-day average resolution time and percentage resolved
+  within SLA. It also has an opened-vs-resolved chart for the last 8 weeks,
+  a **Needs attention** list (anything breached, at risk or unassigned) and
+  **Your queue** (what's assigned to you).
+- **Reports**: team performance over the last 4 or 8 weeks.
+  - Headline tiles for tickets resolved, % within SLA, average first
+    response and average time to resolve, each compared with the previous
+    period.
+  - Opened vs resolved per week.
+  - Weekly SLA compliance against a 90% target.
+  - Average time to resolve by priority, with each SLA target marked.
+  - Tickets by category.
+  - The current backlog by age.
+  - A team table: resolved, within SLA, average resolve time, time logged
+    and open tickets per technician.
+
+  Charts are hand-built SVG with no library. Each chart has hover and
+  keyboard tooltips and a **Table** toggle showing the same numbers. The
+  series colours are checked for colour-blind separation and contrast in
+  light and dark mode.
 - **Board**: New → In Progress → Waiting on User → Resolved → Closed.
   Drag-and-drop Kanban on desktop, stage tabs on mobile, and one-tap buttons
   on each card (Start work, Waiting, Resolve, Close, Reopen).
@@ -65,8 +82,8 @@ reopened.
   while a ticket is waiting on the user.
 - **Replies don't send email.** The Email button opens your mail app with the
   INC number in the subject, but replies posted in the thread stay in the app.
-- **Data** is seeded with a fictional company (Northgate Logistics) and its
-  users and tickets, and stored only in that browser's `localStorage`.
+- **Data** is seeded with a fictional company (Northgate Logistics), its users, its live tickets and eight weeks of resolved history behind the Reports charts. The history is generated the same way for every visitor. It is
+  stored only in that browser's `localStorage`.
   Timestamps are relative to when you first open the app, so the SLA states
   always show a realistic mix.
 - **Screenshots** are stored in `localStorage`, which most browsers cap at a

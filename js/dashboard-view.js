@@ -1,6 +1,8 @@
 import { getState, getUser, getAgent, currentAgent, isOpen, isBreached, isAtRisk, byUrgency, slaFor, ticketRef, priorityOf } from "./store.js";
 import { icon, esc, emptyState, priorityChip, slaBadge, assigneeTag, formatMs } from "./components.js";
 import { APP_VERSION } from "./version.js";
+import { columnChart, legendHtml } from "./charts.js";
+import { weekBuckets, periodRange, summary, weeklyVolume } from "./metrics.js";
 
 export const meta = { title: "Home" };
 
@@ -53,12 +55,9 @@ export function render(container) {
   const weekAgo = Date.now() - 7 * 86400000;
   const resolvedThisWeek = tickets.filter((t) => t.resolvedAt && new Date(t.resolvedAt).getTime() >= weekAgo);
 
-  const resolvedAll = tickets.filter((t) => t.resolvedAt);
-  const avgResolve = resolvedAll.length
-    ? resolvedAll.reduce((sum, t) => sum + (new Date(t.resolvedAt) - new Date(t.createdAt)), 0) / resolvedAll.length
-    : 0;
-  const metCount = resolvedAll.filter((t) => slaFor(t).resolution.state === "met").length;
-  const metPct = resolvedAll.length ? Math.round((metCount / resolvedAll.length) * 100) : 100;
+  const month = summary(periodRange(30));
+  const weeks = weekBuckets(8);
+  const volume = weeklyVolume(weeks);
 
   const attention = open.filter((t) => isBreached(t) || isAtRisk(t) || !t.assigneeId).sort(byUrgency).slice(0, 6);
   const mine = open.filter((t) => t.assigneeId === me.id).sort(byUrgency);
@@ -75,9 +74,21 @@ export function render(container) {
     </div>
 
     <div class="kpi-strip">
-      <div><span class="kpi-label">Avg. time to resolve</span><span class="kpi-value">${resolvedAll.length ? formatMs(avgResolve) : "—"}</span></div>
-      <div><span class="kpi-label">Resolved within SLA</span><span class="kpi-value">${metPct}%</span></div>
+      <div><span class="kpi-label">Avg. time to resolve (30 days)</span><span class="kpi-value">${month.avgResolveMs == null ? "—" : formatMs(month.avgResolveMs)}</span></div>
+      <div><span class="kpi-label">Resolved within SLA (30 days)</span><span class="kpi-value">${month.slaPct == null ? "—" : `${Math.round(month.slaPct)}%`}</span></div>
       <div><span class="kpi-label">Assigned to you</span><span class="kpi-value">${mine.length}</span></div>
+    </div>
+
+    <div class="section-row">
+      <div class="section-title">Opened vs resolved, last 8 weeks</div>
+      <a class="btn-text" href="#/reports" style="font-size:13px">All reports</a>
+    </div>
+    <div class="card dash-chart-card">
+      ${legendHtml([
+        { label: "Opened", color: "var(--viz-1)", kind: "box" },
+        { label: "Resolved", color: "var(--viz-2)", kind: "box" },
+      ])}
+      <div id="dash-volume-chart"></div>
     </div>
 
     <div class="section-row">
@@ -92,4 +103,15 @@ export function render(container) {
     <p class="version-tag">DeskFlow v${APP_VERSION}</p>
     <footer class="app-footer">© 2026 RND Tech</footer>
   `;
+
+  columnChart(container.querySelector("#dash-volume-chart"), {
+    labels: weeks.map((w) => w.label),
+    tooltipTitles: weeks.map((w) => `Week of ${w.label}${w.current ? " (so far)" : ""}`),
+    series: [
+      { name: "opened", color: "var(--viz-1)", values: volume.map((v) => v.opened) },
+      { name: "resolved", color: "var(--viz-2)", values: volume.map((v) => v.resolved) },
+    ],
+    height: 180,
+    ariaLabel: `Tickets opened and resolved per week over the last 8 weeks. ${volume.map((v, i) => `${weeks[i].label}: ${v.opened} opened, ${v.resolved} resolved`).join("; ")}.`,
+  });
 }

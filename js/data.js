@@ -125,7 +125,98 @@ export function seedData() {
     theme: "system",
     sla: JSON.parse(JSON.stringify(DEFAULT_SLA)),
     nextNumber: 1014,
+    historySeeded: true,
   };
 
+  tickets.unshift(...generateHistory(users, agents, 1001));
+
   return { agents, users, tickets, updates, tasks, attachments, settings };
+}
+
+// ---------- Ticket history for the Reports charts ----------
+
+// Small deterministic PRNG so every visitor sees the same shape of history.
+function mulberry32(seed) {
+  return function () {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const HISTORY_TITLES = {
+  hardware: ["Laptop won't power on", "Docking station not detecting monitors", "Keyboard missing keys", "Replace failing laptop battery", "Label printer jamming", "Desk phone handset faulty", "Scanner cradle not charging"],
+  software: ["Excel crashing on large workbook", "WMS client update failing", "Adobe Reader won't open PDFs", "Install Power BI Desktop", "Finance system report timing out", "Browser extension blocked"],
+  network: ["Slow Wi-Fi in the canteen", "Can't reach shared drive from Avonmouth", "VPN dropping every hour", "Yard camera offline", "Guest Wi-Fi password request"],
+  access: ["Password reset", "Account locked out", "Access to HR shared folder", "MFA reset after new phone", "Leaver: disable account", "New starter account setup"],
+  email: ["Mailbox full warning", "Calendar delegation for manager", "Teams meeting audio not working", "Distribution list update", "Phishing email reported"],
+  other: ["Move desk equipment to new office", "Request for IT induction", "Advice on buying a tablet"],
+};
+
+// Generates resolved/closed tickets spread over the last 8 weeks, with a gentle
+// improvement in resolution speed over time so the trend charts have a story.
+// Ticket numbers count down from firstOpenNumber so they sit before the live tickets.
+export function generateHistory(users, agents, firstOpenNumber) {
+  if (!users.length || !agents.length) return [];
+  const rand = mulberry32(20261203);
+  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+  const weighted = (pairs) => {
+    let r = rand() * pairs.reduce((s, [, w]) => s + w, 0);
+    for (const [v, w] of pairs) if ((r -= w) <= 0) return v;
+    return pairs[0][0];
+  };
+
+  const now = Date.now();
+  const out = [];
+  for (let day = 56; day >= 2; day--) {
+    const date = new Date(now - day * DAY * 60000);
+    const dow = date.getDay();
+    const weekend = dow === 0 || dow === 6;
+    const count = weekend ? (rand() < 0.4 ? 1 : 0) : 1 + Math.floor(rand() * 3);
+    // 0 at eight weeks ago -> 1 at the most recent day: older tickets ran slower.
+    const progress = 1 - day / 56;
+    for (let i = 0; i < count; i++) {
+      const priority = weighted([["p1", 0.6], ["p2", 2], ["p3", 5], ["p4", 2.4]]);
+      const category = weighted([["access", 3], ["software", 2.6], ["hardware", 2.2], ["email", 2], ["network", 1.4], ["other", 0.6]]);
+      const target = DEFAULT_SLA[priority];
+      const created = new Date(date);
+      created.setHours(7 + Math.floor(rand() * 10), Math.floor(rand() * 60), 0, 0);
+      // Fraction of the SLA target used: mostly inside it, occasionally over, faster in later weeks.
+      const speed = 0.95 - progress * 0.3;
+      const resolveFrac = rand() < 0.12 - progress * 0.06 ? 1.05 + rand() * 0.8 : 0.08 + rand() * speed;
+      const respondFrac = rand() < 0.08 ? 1.1 + rand() * 0.6 : 0.05 + rand() * 0.7;
+      let resolvedAt = created.getTime() + target.resolve * resolveFrac * 60000;
+      // Only P1/P2 get weekend cover: lower-priority work finishing on a weekend rolls to Monday morning.
+      const done = new Date(resolvedAt);
+      if ((priority === "p3" || priority === "p4") && (done.getDay() === 0 || done.getDay() === 6)) {
+        done.setDate(done.getDate() + (done.getDay() === 6 ? 2 : 1));
+        done.setHours(9 + Math.floor(rand() * 3), Math.floor(rand() * 60), 0, 0);
+        resolvedAt = done.getTime();
+      }
+      const firstResponseAt = Math.min(resolvedAt, created.getTime() + target.respond * respondFrac * 60000);
+      out.push({
+        id: "",
+        number: 0,
+        title: pick(HISTORY_TITLES[category]),
+        description: "",
+        requesterId: pick(users).id,
+        status: resolvedAt < now - 3 * DAY * 60000 ? "closed" : "resolved",
+        priority,
+        category,
+        assigneeId: weighted(agents.map((a, idx) => [a.id, [1.2, 1, 0.8][idx] ?? 1])),
+        createdAt: created.toISOString(),
+        firstResponseAt: new Date(firstResponseAt).toISOString(),
+        resolvedAt: new Date(Math.min(resolvedAt, now - 60000)).toISOString(),
+        timeLogged: Math.min(240, Math.max(5, Math.round((resolveFrac * target.resolve * 0.15) / 5) * 5)),
+        history: true,
+      });
+    }
+  }
+  out.forEach((t, i) => {
+    t.number = firstOpenNumber - out.length + i;
+    t.id = `h${t.number}`;
+  });
+  return out;
 }
