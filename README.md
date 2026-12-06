@@ -36,6 +36,18 @@ yet. See "What's mocked" below.
 - **Board**: New → In Progress → Waiting on User → Resolved → Closed.
   Drag-and-drop Kanban on desktop, stage tabs on mobile, and one-tap buttons
   on each card (Start work, Waiting, Resolve, Close, Reopen).
+  - **Archive**: tickets that have been Resolved or Closed for more than
+    14 days move off the board into the Archive automatically. Open
+    tickets are never archived, however old they are. Nothing is deleted:
+    the board works out what to archive each time it draws, and reopening
+    a ticket puts it straight back on the board.
+  - On desktop, the Archive is a slim collapsed strip after Closed showing
+    a count. Clicking it expands it into a column of compact cards that
+    scrolls inside a fixed height. It starts collapsed each time you open
+    the board.
+  - On mobile, the Archive is a final tab.
+  - The Tickets list, user histories and Reports still include archived
+    tickets.
 - **Tickets**: a searchable list (by summary, user, department or INC
   number) with filters for Open, Mine, Unassigned, Breached, Resolved and
   All. Open tickets are sorted by urgency: breached first, then priority,

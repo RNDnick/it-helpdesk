@@ -25,6 +25,8 @@ import {
   priorityOf,
   categoryOf,
   statusLabel,
+  isArchived,
+  ARCHIVE_AFTER_DAYS,
 } from "./store.js";
 import { icon, esc, avatar, formatDate, formatTime, formatMinutes, formatMs, timeAgo, statusChip, priorityChip, contactQuickActions, toast } from "./components.js";
 import { TICKET_STATUSES, STATUS_TONE, PRIORITIES, CATEGORIES } from "./data.js";
@@ -308,6 +310,7 @@ export function render(container, ticketId) {
         ${statusChip(statusLabel(ticket.status), STATUS_TONE[ticket.status])}
         ${priorityChip(priorityOf(ticket.priority))}
         <span class="chip chip-neutral">${icon(category.icon)}${category.label}</span>
+        ${isArchived(ticket) ? `<span class="chip chip-neutral" title="Resolved more than ${ARCHIVE_AFTER_DAYS} days ago — reopen it to put it back on the board">${icon("inventory_2")}Archived</span>` : ""}
       </div>
       <div class="ticket-requester">
         <a href="#/users/${user.id}" class="ticket-requester-link">

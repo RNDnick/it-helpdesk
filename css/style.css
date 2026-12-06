@@ -854,3 +854,58 @@ body {
   .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-card.wide { grid-column: 1 / -1; }
 }
+
+/* =====================================================================
+   Board archive (v0.3) — collapsed strip that expands into a capped column
+   ===================================================================== */
+.stage-tab-archive { color: var(--on-surface-variant); opacity: .85; }
+.stage-tab-archive .icon { font-size: 16px; }
+.stage-tab-archive.active { opacity: 1; }
+
+.archive-note { font-size: 12px; color: var(--on-surface-variant); line-height: 1.4; margin: 0 0 10px; }
+.archive-list { padding: 4px 12px; }
+.archive-card { display: block; padding: 10px 2px; }
+.archive-card + .archive-card { border-top: 1px solid var(--outline-variant); }
+.archive-card:hover .archive-card-title { color: var(--primary); }
+.archive-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.archive-card-top .prio-chip { padding: 1px 6px; min-width: 0; font-size: 11px; }
+.archive-card-title { font-size: 13.5px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.archive-card-sub { font-size: 12px; color: var(--on-surface-variant); margin-top: 3px; }
+.archive-empty { font-size: 13px; color: var(--on-surface-variant); padding: 8px 4px; }
+
+@media (min-width: 900px) {
+  .kanban.archive-closed { grid-template-columns: repeat(5, minmax(0, 1fr)) 52px; }
+  .kanban.archive-open { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  .archive-col {
+    background: var(--surface-variant);
+    border-radius: var(--radius-md);
+    min-width: 0;
+  }
+  /* Collapsed: a slim vertical tab, visible but out of the way. */
+  .archive-col.collapsed {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    width: 52px; min-height: 200px; padding: 14px 0;
+    color: var(--on-surface-variant); font-size: 13px; font-weight: 500;
+    border: 1px dashed var(--outline);
+    transition: background .15s, color .15s;
+  }
+  .archive-col.collapsed:hover { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
+  .archive-col.collapsed:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .archive-col-label { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .4px; }
+  .archive-col-count { font-size: 12px; background: var(--surface); border-radius: 10px; padding: 1px 7px; color: var(--on-surface-variant); }
+
+  /* Open: a normal-width column whose list scrolls inside a fixed height. */
+  .archive-col.open { padding: 12px; }
+  .archive-col-header { width: 100%; cursor: pointer; border-radius: 8px; }
+  .archive-col-header:hover { background: var(--surface); }
+  .archive-col-header .chip .icon { font-size: 15px; }
+  .archive-col-header-right { display: inline-flex; align-items: center; gap: 2px; }
+  .archive-col-header-right .icon { font-size: 18px; }
+  .archive-body {
+    max-height: 520px; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-sm); padding: 0 10px;
+    overscroll-behavior: contain;
+  }
+}

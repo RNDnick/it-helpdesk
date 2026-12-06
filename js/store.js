@@ -100,6 +100,16 @@ export function isOpen(ticket) {
   return OPEN_STATUSES.includes(ticket.status);
 }
 
+// Auto-archive: a Resolved or Closed ticket moves to the board's Archive once it
+// has been resolved for longer than this. Worked out on the fly — nothing is stored
+// or deleted — so reopening a ticket (which clears resolvedAt) brings it straight back.
+export const ARCHIVE_AFTER_DAYS = 14;
+
+export function isArchived(ticket, now = Date.now()) {
+  if (isOpen(ticket) || !ticket.resolvedAt) return false;
+  return now - new Date(ticket.resolvedAt).getTime() > ARCHIVE_AFTER_DAYS * 86400000;
+}
+
 export function ticketRef(ticket) {
   return `INC-${ticket.number}`;
 }
