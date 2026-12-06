@@ -146,6 +146,8 @@ body {
   color: var(--on-surface-variant);
 }
 .topbar-icon-btn:hover { background: var(--surface-variant); }
+button.topbar-icon-btn { border: none; background: none; padding: 0; cursor: pointer; font: inherit; }
+.topbar-icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .topbar-brand { display: flex; align-items: center; gap: 10px; }
 .topbar-logo {
   width: 32px; height: 32px; border-radius: 8px; background: var(--primary);

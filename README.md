@@ -70,6 +70,9 @@ yet. See "What's mocked" below.
 - **Settings**: organisation and desk name, which technician you are, the
   support team, SLA targets per priority, light/dark/system theme, and a
   reset-to-demo-data button.
+- A **sun/moon button** in the top bar switches between light and dark
+  mode in one click. By default the app follows your device setting;
+  choose System in Settings to go back to that.
 - A **+** button on every screen to log a ticket (and create a new user
   inline) or add a user.
 

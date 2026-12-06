@@ -1,4 +1,4 @@
-import { getState, subscribe } from "./store.js";
+import { getState, subscribe, update } from "./store.js";
 import { icon, esc } from "./components.js";
 import { openQuickAddSheet } from "./quick-add.js";
 
@@ -37,6 +37,15 @@ const ROUTES = [
 
 const root = document.getElementById("app-root");
 
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+// The theme actually on screen: an explicit choice, or the device setting for "System".
+function effectiveTheme() {
+  const { theme } = getState().settings;
+  if (theme === "light" || theme === "dark") return theme;
+  return systemDark.matches ? "dark" : "light";
+}
+
 function applyTheme() {
   const { theme } = getState().settings;
   if (theme === "light" || theme === "dark") {
@@ -44,6 +53,17 @@ function applyTheme() {
   } else {
     document.documentElement.removeAttribute("data-theme");
   }
+  updateThemeToggle();
+}
+
+// The top-bar button shows what clicking it switches to: a moon in light mode, a sun in dark mode.
+function updateThemeToggle() {
+  const btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  const next = effectiveTheme() === "dark" ? "light" : "dark";
+  btn.innerHTML = icon(next === "dark" ? "dark_mode" : "light_mode");
+  btn.setAttribute("aria-label", `Switch to ${next} mode`);
+  btn.title = `Switch to ${next} mode`;
 }
 
 function shellHtml() {
@@ -69,6 +89,7 @@ function shellHtml() {
     <div class="app-body">
       <header class="topbar">
         <span class="topbar-title" id="topbar-title">DeskFlow</span>
+        <button class="topbar-icon-btn" id="theme-toggle" type="button"></button>
         <a class="topbar-icon-btn" href="#/settings" aria-label="Settings">${icon("settings")}</a>
       </header>
       <main class="main-content" id="main-content"></main>
@@ -80,6 +101,12 @@ function shellHtml() {
 function renderShellOnce() {
   root.innerHTML = shellHtml();
   document.getElementById("fab-btn").addEventListener("click", openQuickAddSheet);
+  // Picks Light or Dark explicitly; Settings → Appearance can switch back to System.
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    update((s) => (s.settings.theme = next));
+  });
+  updateThemeToggle();
 }
 
 function currentRoute() {
@@ -138,6 +165,8 @@ function boot() {
     renderView();
   });
   setInterval(refreshClock, 60000);
+  // Keep the toggle icon right if the device switches theme while on "System".
+  systemDark.addEventListener("change", updateThemeToggle);
 }
 
 boot();
