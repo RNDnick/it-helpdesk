@@ -8,6 +8,8 @@ import * as TicketsView from "./tickets-view.js";
 import * as TicketDetailView from "./ticket-detail-view.js";
 import * as UsersView from "./users-view.js";
 import * as UserDetailView from "./user-detail-view.js";
+import * as ArchiveView from "./archive-view.js";
+import { archivedTickets } from "./archive-view.js";
 import * as ReportsView from "./reports-view.js";
 import * as SettingsView from "./settings-view.js";
 
@@ -15,6 +17,8 @@ const NAV_ITEMS = [
   { path: "#/", icon: "home", label: "Home" },
   { path: "#/board", icon: "view_kanban", label: "Board" },
   { path: "#/tickets", icon: "confirmation_number", label: "Tickets" },
+  // Desktop only: on phones the bottom bar is full, so the Board links to it instead.
+  { path: "#/archive", icon: "inventory_2", label: "Archive", desktopOnly: true, count: true },
   { path: "#/users", icon: "group", label: "Users" },
   { path: "#/reports", icon: "insights", label: "Reports" },
 ];
@@ -26,6 +30,7 @@ const ROUTES = [
   { pattern: /^#\/tickets\/([\w]+)$/, view: TicketDetailView, section: "#/tickets" },
   { pattern: /^#\/users$/, view: UsersView, section: "#/users" },
   { pattern: /^#\/users\/([\w]+)$/, view: UserDetailView, section: "#/users" },
+  { pattern: /^#\/archive$/, view: ArchiveView, section: "#/archive" },
   { pattern: /^#\/reports$/, view: ReportsView, section: "#/reports" },
   { pattern: /^#\/settings$/, view: SettingsView, section: "#/settings" },
 ];
@@ -54,9 +59,10 @@ function shellHtml() {
       </div>
       ${NAV_ITEMS.map(
         (item) => `
-        <a class="nav-item" data-path="${item.path}" href="${item.path}">
+        <a class="nav-item${item.desktopOnly ? " desktop-only" : ""}" data-path="${item.path}" href="${item.path}">
           ${icon(item.icon)}
           <span>${item.label}</span>
+          ${item.count ? `<span class="nav-count" id="nav-archive-count"></span>` : ""}
         </a>`
       ).join("")}
     </nav>
@@ -98,6 +104,10 @@ function renderView() {
   document.getElementById("topbar-title").textContent = route.view.meta.title;
   document.getElementById("nav-brand-sub").textContent = getState().settings.orgName;
   updateNavActive(route.section);
+  const archiveCount = archivedTickets().length;
+  const countEl = document.getElementById("nav-archive-count");
+  countEl.textContent = archiveCount || "";
+  countEl.closest(".nav-item").setAttribute("aria-label", `Archive, ${archiveCount} tickets`);
   const container = document.getElementById("main-content");
   const sameRoute = location.hash === lastHash;
   const scrollY = window.scrollY;
